@@ -1,0 +1,5 @@
+/target
+*.db
+*.vault
+*.log
+JOURNAL.md
