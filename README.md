@@ -10,7 +10,7 @@ Terminal-first, peer-to-peer, end-to-end encrypted messenger in Rust. No account
 
 - [x] **Day 0 — Pre-Flight: Lock Choices & Repository (2 h)**  
   Decisions recorded; repo builds; `iroh` local echo works; no secrets in Git.
-- [ ] **Day 1 — Skeleton, Identity & Vault**  
+- [x] **Day 1 — Skeleton, Identity & Vault**  
   Encrypted identity created, unlocked, locked, and quit cleanly; wrong passphrase fails closed.
 - [ ] **Day 2 — Protocol, Store & State Machines**  
   Versioned bounded codecs, SQLite schema with migrations, pure transitions and tests.
