@@ -4,3 +4,14 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+argon2 = "0.6.0"
+chacha20poly1305 = "0.11.0"
+clap = { version = "4.6.10", features = ["derive"] }
+crossterm = "0.29.0"
+directories = "6.0.0"
+ed25519-dalek = "3.0.0"
+rand = "0.10.5"
+ratatui = "0.30.2"
+sha2 = "0.11.3"
+thiserror = "2.0.24"
+zeroize = "1.9.2"

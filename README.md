@@ -2,9 +2,6 @@
 
 Terminal-first, peer-to-peer, end-to-end encrypted messenger in Rust. No accounts, no central storage server; relays are untrusted connectivity plumbing.
 
-> **WARNING: Not audited, not for protecting lives.**  
-> ShellTalk is a learning project and has not been security audited. Use it for learning and for fun, not for protecting lives.
-
 ## Scope Lock (v0.1.0)
 - **In scope:** One-to-one text only; Path A cryptography (`vodozemac`); invite cards exchanged by copy-paste; delivered receipts only (read receipts off); primary OS only; sender-side Courier daemon while OS session is awake.
 - **Out of scope:** Groups, attachments/files, multi-device, account recovery, web/mobile UI, QR/LAN discovery, Path B cryptography.
