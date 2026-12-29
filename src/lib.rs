@@ -4,5 +4,8 @@ pub mod config;
 pub mod error;
 pub mod identity;
 pub mod paths;
+pub mod protocol;
+pub mod state;
+pub mod store;
 pub mod ui;
 pub mod vault;
