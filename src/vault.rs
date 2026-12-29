@@ -197,7 +197,7 @@ mod tests {
 
     #[test]
     fn validate_passphrase_test() {
-        let mut passphrase = "test password to check validate_passphrase";
+        let passphrase = "test password to check validate_passphrase";
         let result01_of_validpassphrase = validate_passphrase(passphrase);
         assert!(result01_of_validpassphrase.is_ok());
     }
