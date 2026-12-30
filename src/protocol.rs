@@ -37,7 +37,7 @@ pub struct InviteCard {
 }
 
 #[derive(serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
-pub struct PressureFrame {
+pub struct PresenceFrame {
     pub timestamp_ms: i64,
 }
 
@@ -110,7 +110,7 @@ mod tests {
     }
 
     #[test]
-    fn round_trip_of_decode_frame_and_encode_frame() {
+    fn round_trip_of_encode_frame_and_decode_frame() {
         let value = Receipt {
             msg_id: [1u8; 16],
             delivered_at_ms: 12_345,
@@ -119,5 +119,62 @@ mod tests {
         let decoded_result: Receipt = decode_frame(&encoded_result, MAX_RECEIPT_BYTES).unwrap();
 
         assert_eq!(decoded_result, value);
+    }
+
+    #[test]
+    fn round_trip_of_all_frames() {
+        let env = Envelope {
+            msg_id: [1u8; 16],
+            seq: 1,
+            sent_at_ms: 100,
+            ciphertext: vec![1, 2, 3, 4],
+        };
+        let card = InviteCard {
+            identity_pk: [2u8; 32],
+            transport_id: "Node1".into(),
+            signature: vec![9, 8, 7],
+        };
+        let presence_frame = PresenceFrame { timestamp_ms: 555 };
+
+        // `&env` borrows `env` so `encode_frame` can read it; `.unwrap()` extracts `Vec<u8>` from `Result` (or fails the test).
+        let enc_env = encode_frame(&env, MAX_ENVELOPE_BYTES).unwrap();
+        // `: Envelope` tells Rust what type `T` to decode; `&enc_env` borrows the encoded bytes as `&[u8]`.
+        let dec_env: Envelope = decode_frame(&enc_env, MAX_ENVELOPE_BYTES).unwrap();
+        // `assert_eq!` checks `dec_env == env` using `PartialEq` and panics if they differ.
+        assert_eq!(dec_env, env);
+
+        // Same encode -> decode -> assert round-trip for `InviteCard`.
+        let enc_card = encode_frame(&card, MAX_INVITE_BYTES).unwrap();
+        let dec_card: InviteCard = decode_frame(&enc_card, MAX_INVITE_BYTES).unwrap();
+        assert_eq!(dec_card, card);
+
+        // Same encode -> decode -> assert round-trip for `PresenceFrame`.
+        let enc_pres = encode_frame(&presence_frame, MAX_PRESENCE_BYTES).unwrap();
+        let dec_pres: PresenceFrame = decode_frame(&enc_pres, MAX_PRESENCE_BYTES).unwrap();
+        assert_eq!(dec_pres, presence_frame);
+    }
+
+    #[test]
+    fn decode_rejects_truncation_and_trailing_bytes() {
+        let env = Envelope {
+            msg_id: [1u8; 16],
+            seq: 1,
+            sent_at_ms: 100,
+            ciphertext: vec![1, 2, 3, 4],
+        };
+        let encoded = encode_frame(&env, MAX_ENVELOPE_BYTES).unwrap();
+
+        // Every prefix shorter than the full frame must fail cleanly.
+        for len in 0..encoded.len() {
+            assert!(decode_frame::<Envelope>(&encoded[..len], MAX_ENVELOPE_BYTES).is_err());
+        }
+
+        // Extra trailing byte must fail with Malformed.
+        let mut with_trailing = encoded;
+        with_trailing.push(0xAA);
+        assert_eq!(
+            decode_frame::<Envelope>(&with_trailing, MAX_ENVELOPE_BYTES),
+            Err(ProtocolError::Malformed)
+        );
     }
 }

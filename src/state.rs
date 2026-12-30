@@ -36,6 +36,18 @@ pub fn transition_msg(
     }
 }
 
+pub fn next_retry_delay_ms(attempt: u32) -> i64 {
+    match attempt {
+        0 => 0,
+        1 => 5_000,
+        2 => 15_000,
+        3 => 45_000,
+        4 => 120_000,
+        5 => 300_000,
+        _ => 900_000, // 15 min cap
+    }
+}
+
 #[cfg(test)]
 mod test {
     use super::*;
@@ -46,18 +58,6 @@ mod test {
         let event = crate::state::MessageEvent::StartSend;
         let result = transition_msg(current, event);
         assert_eq!(result, Ok(Sending));
-    }
-
-    pub fn next_retry_delay_ms(attempt: u32) -> i64 {
-        match attempt {
-            0 => 0,
-            1 => 5_000,
-            2 => 15_000,
-            3 => 45_000,
-            4 => 120_000,
-            5 => 300_000,
-            _ => 900_000, // 15 min cap
-        }
     }
 
     #[test]

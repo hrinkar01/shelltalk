@@ -53,6 +53,11 @@ impl Store {
             );
             CREATE TABLE IF NOT EXISTS dedup (
                 message_id BLOB PRIMARY KEY
+            );
+            CREATE TABLE IF NOT EXISTS pending_receipts (
+                message_id BLOB PRIMARY KEY,
+                peer_id BLOB NOT NULL,
+                created_at_ms INTEGER NOT NULL
             );",
         )?;
 
@@ -142,6 +147,10 @@ impl Store {
              ON CONFLICT(peer_id) DO UPDATE SET state_bytes = excluded.state_bytes",
             rusqlite::params![peer_id.as_slice(), session_state],
         )?;
+        tx.execute(
+            "INSERT INTO pending_receipts (message_id, peer_id, created_at_ms) VALUES (?1, ?2, ?3)",
+            rusqlite::params![message_id.as_slice(), peer_id.as_slice(), received_at_ms],
+        )?;
         tx.commit()?;
         Ok(true)
     }
@@ -175,6 +184,27 @@ mod tests {
                 .record_receive(&rx_id, &peer_id, b"enc2", 100, 106, 1, b"sess2")
                 .unwrap()
         );
+
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn reopen_persists_and_rejects_newer_schema() {
+        let path =
+            std::env::temp_dir().join(format!("shelltalk_schema_{}.db", rand::random::<u64>()));
+        {
+            let _store = Store::open(&path).unwrap();
+        }
+        // Reopening existing DB succeeds.
+        let store = Store::open(&path).unwrap();
+        store
+            .conn
+            .execute("UPDATE schema_version SET version = 99", [])
+            .unwrap();
+        drop(store);
+
+        // Opening a DB with newer schema version must fail.
+        assert!(Store::open(&path).is_err());
 
         let _ = std::fs::remove_file(&path);
     }
